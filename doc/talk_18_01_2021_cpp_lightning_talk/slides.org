@@ -1,0 +1,186 @@
+* Options                                                         :noexport:
+#+OPTIONS: H:1 texht:t toc:nil
+#+DATE: CPP Lightning Talk \newline January 18, 2021
+#+Title: Formally Verified Decentralized Exchange with Mi-Cho-Coq
+#+Author: \textit{Arvid Jakobsson}, Kristina Sojakova, Colin González, Bruno Bernardo, Raphaël Cauderlier
+#+LATEX_COMPILER: xelatex
+#+LaTeX_Header: \titlegraphic{\includegraphics[height=1.5cm]{../logoNL.jpg}  \hfill\begin{tikzpicture}[scale=0.20]{\input{../logo_tezos_black.tikz}}\end{tikzpicture}}
+
+** Beamer
+#+STARTUP: beamer
+#+BEAMER_COLOR_THEME: default
+#+BEAMER_FONT_THEME:
+#+LaTeX_header: \usepackage{ wasysym }
+#+LaTeX_header: \mode<beamer>{\usetheme{metropolis}}
+#+BEAMER_HEADER: \usetikzlibrary{svg.path}
+#+BEAMER_INNER_THEME:
+#+BEAMER_OUTER_THEME:
+#+LATEX_CLASS: beamer
+#+LATEX_CLASS_OPTIONS:
+
+** XeLaTeX
+#+LATEX_HEADER: \usepackage{fontspec} \setmainfont{FreeSerif}
+** Code Listing
+#+LaTeX_Header: \usepackage{listings}
+#+LaTeX_Header: \usepackage{color}
+#+LaTeX_Header: \lstset{basicstyle={\ttfamily\small},keywordstyle={\color{blue}}}
+*** Dedukti
+#+LaTeX_Header: \lstdefinelanguage{Dedukti}{alsoletter={=->:},keywords={def,Type,-->,->,=>,:=,:,.},moredelim=[s][\color{brown}]{\[}{\]},moredelim=[s][\color{red}]{(;}{;)}}
+#+LaTeX_Header: \lstnewenvironment{dedukticode}
+#+LaTeX_Header: {\lstset{language={Dedukti}}}{}
+*** Coq
+#+LaTeX_Header: \lstdefinelanguage{Coq}{backgroundcolor=\color{orange!20},alsoletter={=->:},keywords={Definition,Type,Set,Prop,Parameter,Check,Ltac,Defined,Qed,Print,Theorem,Lemma,Proof,Inductive,fun,forall,exists,let,Fixpoint,struct,match,with,in,return,Module,Record,Class,Structure,End,Canonical,if,then,else,Coercion,end},moredelim=[s][\color{red}]{(*}{*)},basicstyle=\footnotesize\tt}
+#+LaTeX_Header: \lstnewenvironment{coqcode}
+#+LaTeX_Header: {\lstset{language={Coq}}}{}
+*** OCaml
+#+LaTeX_Header: \lstdefinelanguage{Camligo}[Objective]{Caml}{backgroundcolor=\color{yellow!50}}
+
+*** Michelson
+#+LaTeX_Header: \lstdefinelanguage{michelson}{columns=fullflexible,basicstyle=\small\tt, commentstyle=\slshape,keywords={\{,\}, DROP, DUP, SWAP, PUSH, SOME, NONE, UNIT, IF_NONE, PAIR, CAR, CDR, LEFT, RIGHT, IF_LEFT, IF_RIGHT, NIL, CONS, IF_CONS, SIZE, EMPTY_SET, EMPTY_MAP, MAP, ITER, MEM, GET, UPDATE, IF, LOOP, LOOP_LEFT, LAMBDA, EXEC, DIP, FAILWITH, CAST, RENAME, CONCAT, SLICE, PACK, UNPACK, ADD, SUB, MUL, EDIV, ABS, NEG, LSL, LSR, OR, AND, XOR, NOT, COMPARE, EQ, NEQ, LT, GT, LE, GE, SELF, CONTRACT, TRANSFER_TOKENS, SET_DELEGATE, CREATE_ACCOUNT, CREATE_CONTRACT, CREATE_CONTRACT, IMPLICIT_ACCOUNT, NOW, AMOUNT, BALANCE, CHECK_SIGNATURE, BLAKE, SHA, SHA, HASH_KEY, STEPS_TO_QUOTA, SOURCE, SENDER, ADDRESS, CMPEQ,CMPNEQ,CMPLT,CMPGT,CMPLE,CMPGE, IFEQ,IFNEQ,IFLT,IFGT,IFLE,IFGE, IFCMPEQ,IFCMPNEQ,IFCMPLT,IFCMPGT,IFCMPLE,IFCMPGE, FAIL, ASSERT, ASSERT_EQ,ASSERT_NEQ,ASSERT_LT,ASSERT_LE,ASSERT_GT,ASSERT_GE, ASSERT_CMPEQ,ASSERT_CMPNEQ,ASSERT_CMPLT,ASSERT_CMPLE,ASSERT_CMPGT,ASSERT_CMPGE, ASSERT_NONE,ASSERT_SOME, ASSERT_LEFT,ASSERT_RIGHT, UNPAIR, DIG, DUG}, alsoletter={'}, upquote=true, keywordstyle={\bfseries\sffamily\scriptsize}, morekeywords=[2]{ key, unit, signature, option, list, set, operation, address, contract, pair, or, lambda, big_map, map, int, nat, string, bytes, mutez, bool, key_hash,  timestamp, 'a, 'b, 'S, 'p}, keywordstyle=[2]{\bfseries\ttfamily}, classoffset=2, morekeywords=[3]{ storage, parameter, code }, keywordstyle=[3]{\bfseries}, sensitive, comment=[l]\#, literate={->}{{$\rightarrow{}$}}1}[keywords,comments,strings]
+
+*** Albert
+
+#+LaTeX_Header: \lstdefinelanguage{albert}{columns=fullflexible,basicstyle=\tt\footnotesize,commentstyle=\slshape,keywordstyle={\color{red}\sffamily},keywords={\{,\},type, def, dup, drop, car, cdr, match, with, end, assert_some, Some, None, for, map, loop_left, in, do, done, failwith, contract, address, implicit\_account, amount}, alsoletter={'},keywordstyle={\color{purple}\sffamily},morekeywords=[2]{key, unit, signature, option, list, set, operation, address, contract, pair, or, lambda, big_map, map, int, nat, string, bytes, mutez, bool, key_hash, timestamp},keywordstyle=[2]{\color{blue}\ttfamily},classoffset=2,morekeywords=[3]{storage, parameter, code},keywordstyle=[3]{\bfseries},sensitive,comment=[l]\#,morestring=[d]",literate={->}{{$\rightarrow$}}1}[keywords,comments,strings]
+
+** Busproof
+#+LaTeX_Header: \usepackage{setspace}
+#+LaTeX_header: \usepackage{bussproofs}
+#+LaTeX_header: \newcommand{\myUIC}[2]
+#+LaTeX_header:   {\mbox{
+#+LaTeX_header:      \AxiomC{#1}
+#+LaTeX_header:      \UnaryInfC{#2}
+#+LaTeX_header:      \DisplayProof}}
+#+LaTeX_header: \newcommand{\myBIC}[3]
+#+LaTeX_header:   {\mbox{
+#+LaTeX_header:      \AxiomC{#1}
+#+LaTeX_header:      \AxiomC{#2}
+#+LaTeX_header:      \BinaryInfC{#3}
+#+LaTeX_header:      \DisplayProof}}
+#+LaTeX_header: \newcommand{\myTIC}[4]
+#+LaTeX_header:   {\mbox{
+#+LaTeX_header:      \AxiomC{#1}
+#+LaTeX_header:      \AxiomC{#2}
+#+LaTeX_header:      \AxiomC{#3}
+#+LaTeX_header:      \TrinaryInfC{#4}
+#+LaTeX_header:      \DisplayProof}}
+#+LaTeX_header: \newcommand{\mylUIC}[3]
+#+LaTeX_header:   {\mbox{
+#+LaTeX_header:      \AxiomC{#2}
+#+LaTeX_header:      \RightLabel{\scriptsize(#1)}
+#+LaTeX_header:      \UnaryInfC{#3}
+#+LaTeX_header:      \DisplayProof}}
+#+LaTeX_header: \newcommand{\mylBIC}[4]
+#+LaTeX_header:   {\mbox{
+#+LaTeX_header:      \AxiomC{#2}
+#+LaTeX_header:      \AxiomC{#3}
+#+LaTeX_header:      \RightLabel{\scriptsize(#1)}
+#+LaTeX_header:      \BinaryInfC{#4}
+#+LaTeX_header:      \DisplayProof}}
+#+LaTeX_header: \newcommand{\mylTIC}[5]
+#+LaTeX_header:   {\mbox{
+#+LaTeX_header:      \AxiomC{#2}
+#+LaTeX_header:      \AxiomC{#3}
+#+LaTeX_header:      \AxiomC{#4}
+#+LaTeX_header:      \RightLabel{\scriptsize(#1)}
+#+LaTeX_header:      \TrinaryInfC{#5}
+#+LaTeX_header:      \DisplayProof}}
+#+LaTeX_header: \newenvironment{infset}
+#+LaTeX_header:   {\begin{center} \setstretch{2.5}}
+#+LaTeX_header:   {\end{center}}
+
+** Arrays
+#+LaTeX_Header: \newenvironment{leftarray}{\begin{array}{l}}{\end{array}}
+#+LaTeX_Header: \newenvironment{leftleftarray}{\begin{array}{ll}}{\end{array}}
+#+LaTeX_Header: \newenvironment{leftleftleftarray}{\begin{array}{lll}}{\end{array}}
+#+LaTeX_Header: \newenvironment{leftleftxleftarray}{\begin{array}{ll@{}l}}{\end{array}}
+#+LaTeX_Header: \newenvironment{leftreducearray}{\begin{array}{l@{~}l@{ }r@{}l}}{\end{array}}
+
+** URLs
+
+#+LaTeX_header: \usepackage{url}
+#+LaTeX_header: \makeatletter
+#+LaTeX_header: \g@addto@macro{\UrlBreaks}{\UrlOrds}
+#+LaTeX_header: \makeatother
+
+** Tikz
+#+LaTeX_header: \usepackage{tikz}
+
+
+* Tokens on the Tezos Blockchain
+
+   - Tezos is a blockchain with smart contracts
+   - Notably, smart contracts can implement tokens representing
+     crypto-/fiat currency, real estate, etc
+   - Tokens are traded on decentralized exchanges, such as Uniswap
+
+* What we've done
+
+   - Verification of Dexter: a decentralized token exchange (DEX) for
+     Tezos by camlCase
+   - Using Mi-Cho-Coq: a Coq framework for verifying Tezos smart contracts
+   - Results (addition to finding bugs!):
+     - A formal specification
+     - A clarified informal specification
+     - A proof
+   - As far as we know: first formally verified DEX
+
+* Dexter
+
+  - Decentralized exchange: trades without order books
+  - Critical software: handles large sums of money
+  - Deployed smart contracts are immutable
+  - Need for formal methods
+
+* Process
+:PROPERTIES:
+:BEAMER_OPT: fragile
+:END:
+
+#+begin_export latex
+\begin{verbatim}
+   Specifying informally
+     |              ^
+   [informal spec]  |
+                    v
+                    Specifying formally
+                      |               ^
+                    [formal spec]     |
+                                      v
+                                      Proving
+                                        |
+                                      [proof]
+\end{verbatim}
+#+end_export
+
+* Results
+
+Findings:
+
+   - Specification/code divergences:
+     - Parameter verification
+     - Operation order
+     - Deadline checks
+
+\pause
+
+Stats:
+
+  | Contract size   | 2324 instructions |
+  | Coq development | 2983 lines        |
+  | Time effort     | 4 person-weeks    |
+
+* Conclusion and Future work
+
+ - Dexter is currently live with a liquidity pool of ~0.5M€
+ - We have demonstrated that Mi-Cho-Coq scales to large, realistic contracts
+ - Future work beyond functional properties:
+   - Life-time properties
+   - Economic analysis
+
+* Further reading
+
+Academic publications:
+ - https://nomadic-labs.com/software_verification.html
+
+Blog post on Dexter verification efforts:
+ - https://blog.nomadic-labs.com/dexter-decentralized-exchange-for-tezos-formal-verification-work-by-nomadic-labs.html

@@ -1,0 +1,115 @@
+* Script
+
+** Introduction
+
+Tezos is a blockchain with smart contracts. These smart contracts can
+be used implement tokens that represent crypto-/fiat currency or other
+assets. These tokens can then be traded using decentralized exchanges,
+similar to Uniswap on Ethereum.
+
+** {23s} Executive summary
+
+We have used Mi-Cho-Coq, a Coq framework for verifying Tezos smart
+contracts to verify the safety-critical smart contract Dexter. Dexter
+is a decentralized token exchange for the Tezos blockchain, similar to
+Uniswap and developed by camlCase.
+
+This has allowed us to remove bugs from the development version of
+Dexter.  Moreover, it has resulted in a detailed informal
+specification, a formal specification and a proof that Dexter's
+final implementation is true to the specification.
+And as far as we know, this is the first formally verified decentralized
+token exchange.
+
+** {1min} Dexter
+
+Decentralized exchanges such as Dexter enable token trades without
+using order books. Instead, Dexter uses a fixed exchange rate, that is
+updated at each trade. Trades are ensured by maintaining a "liquidity
+pool" in all tokens traded. Users are incited to lend liquidity to the
+pool in exchange for a cut of trading fees.
+
+Decentralized exchanges like Dexter are critical pieces of
+software. Dexter currently has a liquidity pool of roughly 0.5 million
+euros. Combined with the immutability of deployed smart contracts,
+this is a strong argument for using formal methods to ensure
+correction before deployment.
+
+** {1.5/2 min} Process/Specification
+
+
+The first task throughout this work was to develop an informal
+specification of Dexter in collaboration with the developers at
+camlCase. The result of this task was the informal specification.
+
+
+The next task is to translate this into a formal specification in
+Mi-Cho-Coq.
+
+
+Finally we write a proof, checked by Coq, certifying that the
+implementation of the contract, imported into Mi-Cho-Coq satisfies the
+specification.
+
+
+One thing to note is that:
+ - That the development, specification and verification stages
+   interact with each other so that for instance insights gained when writing
+   the formal specification translated back to clarifications in the
+   informal specification.
+
+** {2:51?} Findings
+
+During the verification process we found several issues in the
+contract.
+
+First we found issues in the parameter verification, where the input
+parameters of the contract would not be verified as specified.
+
+Second, we found that in some instances, the order in the list of operations that
+a smart contract can emit at the end of its execution would not match
+that of the specification.
+
+Thirdly, we found instances where the deadline that can be attached to
+trade orders would be checked by the contract inclusively, where the
+specification states exclusive checks.
+ 
+Taken together, none of these issues had security implications to the
+best of our knowledge. However, such divergences between the
+specification and the implementation can make integrations
+with other contracts more difficult.
+
+The Dexter contract is about 2000 instructions ...
+
+** {3:50} Conclusion
+
+Dexter is now live on the Tezos blockchain.  So far, Dexter is the
+largest smart contract we've verified. As such, it has allowed us to
+demonstrate the scalability of our Mi-Cho-Coq framework.
+
+Our formal specification is a higher-level, logical statement of the
+desired behavior of Dexter. However, it does not state ALL desired
+properties of Dexter.
+
+First, the specification is functional, basically stating a desired
+input--output relationship for each execution of the contract. We
+haven't reason on temporal, life-time properties of the
+contract. For instance, we'd like to verify that a user who adds liquidity to
+Dexter, can always remove it later.
+
+To do this, we will need to improve Mi-Cho-Coq with a finer
+modeling of the Tezos blockchain.
+
+Second, the specification does not the state desirable economic
+properties of Dexter. For instance, it is desirable to show that an
+exchange satisfies a "non-depletion" property, ensuring that the
+exchange cannot be exploited to drain its liquidity pool by a
+malicious user.
+
+Earlier authors have already analyzed the economic principles of constant
+product markets like Uniswap and Dexter. This analysis has
+been carried over to Uniswap, and verified in a pen-and-paper
+proof. We would like to continue this line of work by mechanizing this
+proof in the setting of Dexter.
+
+** {5:30}
