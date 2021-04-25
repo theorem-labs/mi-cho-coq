@@ -354,3 +354,11 @@ Michelson smart contracts.
 * Ott semantics
 
 See [[./src/michocott/README.txt]].
+
+* Regression tests
+
+Regressions of the type checker are tested using the .tz files under
+[[./src/contracts/testsuite][src/contracts/testsuite]]. To run the tests, call =make test=. To
+regenerate the regression traces (the .tz.expected files), call =make
+RESET_REGRESSION=true test=.
+
