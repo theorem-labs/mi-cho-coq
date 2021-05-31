@@ -450,25 +450,39 @@ Section map.
              congruence.
   Qed.
 
-  Lemma remove_above_present_untouched k m : forall v x1 y1 x2 k' v' m' H,
-      get_above k v x1 m = Some y1 ->
+  Lemma remove_above_untouched k m : forall v x1 y1 x2 k' v' m' H,
+      get_above k v x1 m = y1 ->
       x1 <> x2 ->
       remove_above k v x2 m = Some (existT _ k' (existT _ v' (exist _ m' H))) ->
-      get_above k' v' x1 m' = Some y1.
+      get_above k' v' x1 m' = y1.
   Proof.
     induction m; intros v x1 y1 x2 k' v' m' H'; simpl.
-    - case_eq (compare x1 k); [|discriminate|discriminate].
-      intro He; apply compare_eq_iff in He; subst x1.
-      intro Hv.
-      case_eq (compare x2 k).
-      + discriminate.
-      + intros Hx2k Hneq He.
+    - case_eq (compare x1 k); case_eq (compare x2 k); try discriminate.
+      + intros Hlt He Hy1 Hx1x2 HS.
+        apply compare_eq_iff in He; subst.
         repeat mytac.
         rewrite compare_refl.
         reflexivity.
-      + intros Hx2k Hneq He.
+      + intros Hlt He Hy1 Hx1x2 HS.
+        apply compare_eq_iff in He; subst.
         repeat mytac.
         rewrite compare_refl.
+        reflexivity.
+      + intros H1 H2 Hy1 Hx1x2 HS.
+        repeat mytac.
+        rewrite H2.
+        reflexivity.
+      + intros H1 H2 Hy1 Hx1x2 HS.
+        repeat mytac.
+        rewrite H2.
+        reflexivity.
+      + intros H1 H2 Hy1 Hx1x2 HS.
+        repeat mytac.
+        rewrite H2.
+        reflexivity.
+      + intros H1 H2 Hy1 Hx1x2 HS.
+        repeat mytac.
+        rewrite H2.
         reflexivity.
     - case_eq (compare x1 k1).
       + intro He; apply compare_eq_iff in He; subst x1.
@@ -492,35 +506,57 @@ Section map.
              repeat mytac.
              rewrite compare_refl.
              reflexivity.
-      + discriminate.
       + case_eq (compare x2 k1).
         * intro He; apply compare_eq_iff in He; subst x2.
           intros.
           repeat mytac.
-          assumption.
+          apply get_above_small.
+          eapply lt_trans; eassumption.
         * intros.
           repeat mytac.
           rewrite H1.
-          assumption.
+          reflexivity.
+        * intros Hx2 Hx1 Hy1.
+          case_eq (remove_above k2 v2 x2 m).
+          -- intros (k'', (v'', (m'', H''))) He Hm Hn.
+             repeat mytac.
+             rewrite Hx1.
+             reflexivity.
+          -- intros Hn Hneq Hmem.
+             repeat mytac.
+             rewrite Hx1.
+             reflexivity.
+      + case_eq (compare x2 k1).
+        * intro He; apply compare_eq_iff in He; subst x2.
+          intros.
+          repeat mytac.
+          reflexivity.
+        * intros.
+          repeat mytac.
+          rewrite H1.
+          reflexivity.
         * intros Hx2 Hx1 Hmem.
           case_eq (remove_above k2 v2 x2 m).
           -- intros (k'', (v'', (m'', H''))) He Hm Hn.
              specialize (IHm v2 x1 y1 x2 k'' v'' m'' H'' Hmem Hm He).
              repeat mytac.
              rewrite Hx1.
-             apply IHm; assumption.
-          -- intros Hn Hneq _.
+             reflexivity.
+          -- intros Hn Hneq H''.
+             repeat mytac.
+             rewrite Hx1.
              generalize (remove_above_none _ _ _ _ Hn).
              intro; subst m.
              simpl in Hn.
              case_eq (compare x2 k2); intro Hx2k2; rewrite Hx2k2 in Hn;
                try discriminate; clear Hn.
-             simpl in Hmem.
-             case_eq (compare x1 k2); intro Hx1k2; rewrite Hx1k2 in Hmem;
-               try discriminate; clear Hmem.
-             apply compare_eq_iff in Hx1k2.
-             apply compare_eq_iff in Hx2k2.
-             congruence.
+             simpl.
+             case_eq (compare x1 k2); intro Hx1k2.
+             ++ apply compare_eq_iff in Hx1k2.
+                apply compare_eq_iff in Hx2k2.
+                congruence.
+             ++ reflexivity.
+             ++ reflexivity.
   Qed.
 
   Lemma remove_present_other x1 y1 x2 m :
@@ -547,21 +583,21 @@ Section map.
         congruence.
   Qed.
 
-  Lemma remove_present_untouched x1 y1 x2 m :
-    get x1 m = Some y1 ->
+  Lemma remove_untouched x1 y1 x2 m :
+    get x1 m = y1 ->
     x1 <> x2 ->
-    get x1 (remove x2 m) = Some y1.
+    get x1 (remove x2 m) = y1.
   Proof.
     destruct m; simpl.
-    - discriminate.
+    - intros; assumption.
     - case_eq (remove_above k v x2 s); simpl.
       + intros (k', (v', (m', H'))) Hsome Hmemt Hmemf.
-        eapply remove_above_present_untouched; eassumption.
+        eapply remove_above_untouched; eassumption.
       + intro Hnone.
         generalize (remove_above_none _ _ _ _ Hnone).
         intro; subst s.
         simpl.
-        case_eq (compare x1 k); try discriminate.
+        case_eq (compare x1 k); try (intros; assumption).
         simpl in Hnone.
         case_eq (compare x2 k); intro Hx2; rewrite Hx2 in Hnone;
           try discriminate; clear Hnone.
