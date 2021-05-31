@@ -219,35 +219,145 @@ Section definition.
     assumption.
   Defined.
 
-  Lemma list_remove_in {elt : Type} (x y : elt) (l : list elt) de :
-    List.In x (List.remove de y l) <-> (List.In x l /\ x <> y).
+  (* We don't use List.remove because to compute with it we would need a
+     transparent proof of decidability of equality for the element and we
+     prefer to avoid depending on the computational behaviour of the
+     "decide equality" tactic. *)
+  Fixpoint list_remove (x : A) (l : list A) : list A :=
+    match l with
+    | nil => nil
+    | cons y l =>
+      match compare x y with
+      | Lt => cons y l
+      | Eq => l
+      | Gt => cons y (list_remove x l)
+      end
+    end.
+
+  Lemma in_sorted x a l :
+    Sorted.StronglySorted lt (a :: l) ->
+    List.In x (a :: l) <-> (x = a \/ (lt a x /\ List.In x l)).
+  Proof.
+    intro Hs.
+    simpl.
+    split.
+    - intros [H|H].
+      + intuition.
+      + right.
+        assert (List.Forall (lt a) l) as Hf by (inversion Hs; assumption).
+        rewrite List.Forall_forall in Hf.
+        specialize (Hf x).
+        intuition.
+    - intuition.
+  Qed.
+
+  Lemma not_in_sorted a l :
+    Sorted.StronglySorted lt (a :: l) -> ~ List.In a l.
+  Proof.
+    intros Hs Hin.
+    assert (List.Forall (lt a) l) as Hf by (inversion Hs; assumption).
+    rewrite List.Forall_forall in Hf.
+    specialize (Hf a Hin).
+    unfold lt in Hf.
+    generalize compare_refl.
+    congruence.
+  Qed.
+
+  Lemma list_remove_irrefl (x : A) (l : list A) :
+    Sorted.StronglySorted lt l ->
+    ~ List.In x (list_remove x l).
+  Proof.
+    intro Hs.
+    induction l as [| z l]; simpl.
+    - auto.
+    - destruct (Sorted.StronglySorted_inv Hs) as (Hsl, HF).
+      specialize (IHl Hsl).
+      rewrite List.Forall_forall in HF.
+      specialize (HF x).
+      case_eq (compare x z).
+      + rewrite compare_eq_iff; intro; subst.
+        apply not_in_sorted; assumption.
+      + intros Hlt Hin.
+        destruct Hin as [He|Hin].
+        * subst; rewrite compare_refl in Hlt; discriminate.
+        * specialize (HF Hin).
+          generalize (lt_trans _ _ _ HF Hlt).
+          unfold lt.
+          rewrite compare_refl.
+          discriminate.
+      + intros Hgt Hin.
+        destruct Hin as [He|Hin].
+        * subst; rewrite compare_refl in Hgt; discriminate.
+        * contradiction.
+  Qed.
+
+  Lemma list_remove_in (x y : A) (l : list A) :
+    Sorted.StronglySorted lt l ->
+    List.In x (list_remove y l) <-> (List.In x l /\ x <> y).
   Proof.
     induction l as [| z l] ; simpl.
     - intuition.
-    - case (de y z).
+    - case_eq (compare y z); intros Hyz Hs; (split; intro H; [split|]).
+      + intuition.
       + intro He.
-        destruct He.
-        rewrite IHl.
+        apply compare_eq_iff in Hyz.
+        subst.
+        apply not_in_sorted in Hs.
+        contradiction.
+      + apply compare_eq_iff in Hyz.
         intuition congruence.
-      + intro Hn.
-        simpl.
-        rewrite IHl.
-        intuition congruence.
+      + assumption.
+      + apply in_sorted in H; [|assumption].
+        destruct H.
+        * intro; subst.
+          rewrite compare_refl in Hyz.
+          discriminate.
+        * destruct H as (H, _).
+          intro Hxy.
+          generalize (lt_trans _ _ _ Hyz H).
+          subst.
+          unfold lt.
+          rewrite compare_refl.
+          discriminate.
+      + destruct H; assumption.
+      + destruct H as [H|H].
+        * left; assumption.
+        * right.
+          apply Sorted.StronglySorted_inv in Hs.
+          destruct Hs as (Hs, _).
+          specialize (IHl Hs).
+          rewrite IHl in H.
+          intuition.
+      + intro; subst.
+        destruct H as [H|H].
+        * subst.
+          rewrite compare_refl in Hyz.
+          discriminate.
+        * apply list_remove_irrefl in H; [assumption|].
+          apply Sorted.StronglySorted_inv in Hs.
+          intuition.
+      + destruct H as ([He|Hin], Hd).
+        * left; assumption.
+        * apply Sorted.StronglySorted_inv in Hs.
+          destruct Hs as (Hs, _).
+          specialize (IHl Hs).
+          right.
+          apply IHl.
+          split; assumption.
   Qed.
 
   Lemma list_remove_sorted (x : A) (l : list A) :
     Sorted.StronglySorted lt l ->
-    Sorted.StronglySorted lt (List.remove decide_eq x l).
+    Sorted.StronglySorted lt (list_remove x l).
   Proof.
     induction l as [| y l]; simpl.
     - auto.
-    - case (decide_eq x y).
+    - case_eq (compare x y).
       + intros He H.
-        apply IHl.
         inversion H.
         assumption.
-      + intro Hn.
-        intro Hyl.
+      + intros; assumption.
+      + intros Hgt Hyl.
         constructor.
         * apply IHl.
           inversion Hyl.
@@ -256,17 +366,16 @@ Section definition.
           intro z.
           intro Hin.
           apply Sorted.StronglySorted_inv in Hyl.
-          destruct Hyl as (_, Hf).
+          destruct Hyl as (Hs, Hf).
           rewrite List.Forall_forall in Hf.
           specialize (Hf z).
           apply Hf.
-          apply list_remove_in in Hin.
-          intuition.
+          apply list_remove_in in Hin; intuition.
   Qed.
 
   Program Definition remove (x : A) (s : set) : set :=
     let (l, _) := s in
-    exist _ (List.remove decide_eq x l) _.
+    exist _ (list_remove x l) _.
   Next Obligation.
     apply list_remove_sorted.
     assumption.
@@ -306,35 +415,6 @@ Section definition.
       f_equal.
       apply (Eqdep_dec.UIP_dec decide_eq).
     - congruence.
-  Qed.
-
-  Lemma in_sorted x a l :
-    Sorted.StronglySorted lt (a :: l) ->
-    List.In x (a :: l) <-> (x = a \/ (lt a x /\ List.In x l)).
-  Proof.
-    intro Hs.
-    simpl.
-    split.
-    - intros [H|H].
-      + intuition.
-      + right.
-        assert (List.Forall (lt a) l) as Hf by (inversion Hs; assumption).
-        rewrite List.Forall_forall in Hf.
-        specialize (Hf x).
-        intuition.
-    - intuition.
-  Qed.
-
-  Lemma not_in_sorted a l :
-    Sorted.StronglySorted lt (a :: l) -> ~ List.In a l.
-  Proof.
-    intros Hs Hin.
-    assert (List.Forall (lt a) l) as Hf by (inversion Hs; assumption).
-    rewrite List.Forall_forall in Hf.
-    specialize (Hf a Hin).
-    unfold lt in Hf.
-    generalize compare_refl.
-    congruence.
   Qed.
 
   Lemma in_dec_in x l : is_true (if List.in_dec decide_eq x l then true else false) <-> List.In x l.
