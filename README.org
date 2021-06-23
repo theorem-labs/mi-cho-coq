@@ -351,6 +351,14 @@ Michelson smart contracts.
   their tallies. To vote for one of the available options, a transfer
   of 5tz (or more) to the contract is needed.
 
+- [[./src/contracts_coq/vesting_tez.v]] is a contract to send Tez to a
+  fixed target address according to a fixed schedule, composed of a
+  number of seconds per period and the amount of tez per period. This
+  contract has two entrypoints: the left entrypoint allows a fixed
+  admin, checked with =SENDER=, to (un)set the contract's
+  delegate. The right entrypoint allows anyone to flush Tez to the
+  target, up to =(time * tokens / period - already_flushed)=.
+
 * Ott semantics
 
 See [[./src/michocott/README.txt]].
