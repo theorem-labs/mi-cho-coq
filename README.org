@@ -28,7 +28,7 @@ are formalized:
 - the lexing
 - the parsing
 
-This formalisation is entirely based on [[https://tezos.gitlab.io/betanet/whitedoc/michelson.html][the specification of
+This formalisation is entirely based on [[https://tezos.gitlab.io/active/michelson.html][the specification of
 Michelson]].
 
 * Syntax
