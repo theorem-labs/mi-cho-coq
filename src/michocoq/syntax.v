@@ -23,6 +23,7 @@
 (* Syntax and typing of the Michelson language *)
 
 Require Import ZArith.
+Require Import Lia.
 Require String.
 Require Import ListSet.
 Require set map.
@@ -694,10 +695,10 @@ Definition True := Comparable_constant bool true.
 (* Dig stuff *)
 
 Lemma nltz : forall n: Datatypes.nat, (n ?= 0) <> Lt.
-Proof. intros n H. rewrite Nat.compare_lt_iff in H. omega. Qed.
+Proof. intros n H. rewrite Nat.compare_lt_iff in H. lia. Qed.
 
 Lemma lt_S_n : forall n m, (S n ?= S m) = Lt -> (n ?= m) = Lt.
-Proof. intros. rewrite Nat.compare_lt_iff in *. omega. Qed.
+Proof. intros. rewrite Nat.compare_lt_iff in *. lia. Qed.
 
 Fixpoint stacktype_split_dig (l : stack_type) (n : Datatypes.nat) : (n ?= List.length l) = Lt -> (stack_type * type * stack_type) :=
     match l, n with
@@ -725,7 +726,7 @@ Lemma length_app_cons_dig : forall n l1 l2 t,
 Proof.
   intros n l1 l2 t Hlen.
   rewrite List.app_length. rewrite <- Hlen.
-  simpl. rewrite Nat.compare_lt_iff in *. omega.
+  simpl. rewrite Nat.compare_lt_iff in *. lia.
 Qed.
 
 Lemma stacktype_dig_proof_irrelevant : forall l n Hlen1 Hlen2,
@@ -757,7 +758,7 @@ Qed.
 Lemma Snltz {A} : forall n',
     S n' ?= S (@Datatypes.length A nil) <> Lt.
 Proof.
-  intros n' Hlen; simpl in *. rewrite Nat.compare_lt_iff in *. omega.
+  intros n' Hlen; simpl in *. rewrite Nat.compare_lt_iff in *. lia.
 Qed.
 
 Fixpoint stacktype_split_dug_aux (l : stack_type) (n : Datatypes.nat) : n ?= (S (List.length l)) = Lt -> (stack_type * stack_type) :=
@@ -826,7 +827,7 @@ Proof.
   intros n l1 l2 Hlen.
   simpl. rewrite List.app_length. rewrite <- Hlen.
   rewrite Nat.compare_lt_iff.
-  omega.
+  lia.
 Qed.
 
 Lemma stacktype_split_dug_aux_exact : forall l1 l2 n (Hlen : n = Datatypes.length l1),

@@ -1,4 +1,5 @@
 Require Import String ZArith.
+Require Import Lia.
 Require Import syntax macros semantics comparable util entrypoints.
 Import error.
 Require List.
@@ -27,7 +28,7 @@ Module Tactics.
     match goal with
     | Hfuel:_ <= ?fuel |- _ =>
       autorewrite with fuel in *;
-      apply (le_trans_rev _ _ _ Hfuel); simpl; omega
+      apply (le_trans_rev _ _ _ Hfuel); simpl; lia
     end.
 
   (* Tactics for rewriting under existential binders *)
@@ -57,7 +58,7 @@ Module Tactics.
 
   Ltac my_simple_fuel :=
     intros; try S_fuel_to_add_fuel; try simple_fuel_add_n_fuel;
-    (omega || simple_fuel).
+    (lia || simple_fuel).
 
   Lemma my_simple_fuel_test_1:
     forall (A : type) (xs : Datatypes.list (data A)) (fuel : Datatypes.nat),
@@ -246,7 +247,7 @@ Proof.
     more_fuel. simpl. reflexivity.
   - intros psi1 psi2 x (xs', st') H.
     apply H.
-  - omega.
+  - lia.
 Qed.
 
 Definition slc_ep_transfer_loop_body_spec self_type (env : @proto_env self_type)
@@ -376,7 +377,7 @@ Proof.
   induction q1 as [ | (tz, ts) q1 ]; intros fuel Hfuel amount.
 
   - inversion Hqueue_cut.
-  - rewrite plus_comm in Hfuel.
+  - rewrite PeanoNat.Nat.add_comm in Hfuel.
     more_fuel; simpl.
     rewrite slc_ep_transfer_loop_body_correct by my_simple_fuel.
     unfold slc_ep_transfer_loop_body_spec.
@@ -416,7 +417,7 @@ Qed.
 
 Remark add_mul: forall a b, 2* (S a) + b = a + (S (S a)) + b.
 Proof.
-  intros;omega.
+  intros;lia.
 Qed.
 
 Lemma eval_precond_loop fuel self_ty (env : @proto_env self_ty) A (code : instruction _ false A (bool ::: A)) st psi :
@@ -511,7 +512,7 @@ Proof.
        apply Ib. exists am.  split; auto.
     +
    (* fuel bound *)
-    omega.
+    lia.
 Qed.
 
 (*****************************************************************)
@@ -597,7 +598,7 @@ Proof.
 
   - simpl Datatypes.length.
     rewrite <- Nat.add_assoc.
-    replace (2 + fuel) with (S (S fuel)) by omega.
+    replace (2 + fuel) with (S (S fuel)) by lia.
     rewrite slc_ep_transfer_loop_correct2'; try my_simple_fuel; try assumption.
     apply forall_ex. intro amount'.
     now rewrite slc_ep_transfer_loop_correct3' by my_simple_fuel.
@@ -783,7 +784,7 @@ Proof.
         fuel_replace
           ((Datatypes.length (List.rev (d :: q2)) + 1) +
            (Datatypes.length q1 + Datatypes.length (d :: q2) + 6));
-          [|rewrite List.rev_length; simpl; omega].
+          [|rewrite List.rev_length; simpl; lia].
         more_fuel_add.
 
         rewrite slc_ep_transfer_loop_correct2; [| |assumption].
@@ -793,7 +794,7 @@ Proof.
            reflexivity.
         -- rewrite List.rev_length.
            simpl Datatypes.length in *.
-           omega.
+           lia.
 Qed.
 
 Definition sig_header_ty :=

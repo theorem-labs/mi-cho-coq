@@ -516,7 +516,7 @@ Proof.
   subst iter.
   rewrite fold_eval_precond.
   rewrite <- eval_precond_correct.
-  rewrite multisig_iter_correct; [|rewrite NPeano.Nat.add_comm; apply Le.le_n_S; apply Hfuel].
+  rewrite multisig_iter_correct; [|rewrite PeanoNat.Nat.add_comm; apply Peano.le_n_S; apply Hfuel].
   apply forall_ex; intro first_sigs.
   apply forall_ex; intro remaining_sigs.
   rewrite and_comm_3.

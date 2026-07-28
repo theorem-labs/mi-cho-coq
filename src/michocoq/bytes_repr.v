@@ -61,7 +61,7 @@ Definition read_hexa (c : ascii) : Bool.Is_true (is_hexa_char c) -> N :=
   end.
 
 Definition pp_hexa (n : N) (H : n < 16) : ascii :=
-  if (n <? 10) then ascii_of_N (n + 48) else ascii_of_N (n + 87).
+  if (n <? 10)%N then ascii_of_N (n + 48) else ascii_of_N (n + 87).
 
 Lemma arith_aux m n : m < n + 1 <-> m < n \/ m = n.
 Proof.

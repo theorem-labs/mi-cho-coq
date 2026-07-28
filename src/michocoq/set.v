@@ -402,7 +402,10 @@ Section definition.
     | cons x s' => Some (x, exist _ s' _)
     end.
   Next Obligation.
-    inversion H; assumption.
+    match goal with
+    | [ H : Sorted.StronglySorted _ (_ :: _) |- _ ] =>
+      solve [inversion H; assumption]
+    end.
   Defined.
 
   Definition size (s : set) : nat :=
