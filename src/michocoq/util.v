@@ -180,7 +180,7 @@ Qed.
 
 Lemma le_trans_rev : forall n m p : Datatypes.nat, m <= p -> n <= m -> n <= p.
 Proof.
-  intros n m p Hmp Hnm. apply le_trans with m. apply Hnm. apply Hmp.
+  intros n m p Hmp Hnm. apply Nat.le_trans with m. apply Hnm. apply Hmp.
 Qed.
 
 

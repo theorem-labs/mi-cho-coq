@@ -518,7 +518,7 @@ Proof.
     repeat fold_eval_precond.
     rewrite fold_eval_seq_precond_aux.
     rewrite eval_seq_assoc.
-    rewrite multisig_head_correct; [|omega].
+    rewrite multisig_head_correct; [|lia].
     unfold multisig_head_spec.
     apply and_both.
     apply and_both_2.
@@ -534,7 +534,7 @@ Proof.
       subst mt.
       rewrite fold_eval_seq_precond_aux in Heval.
       rewrite <- eval_seq_precond_correct in Heval.
-      rewrite multisig_tail_correct in Heval; [|omega].
+      rewrite multisig_tail_correct in Heval; [|lia].
       destruct Heval as (Hrs, (Hcount, Haction)).
       subst remaining_sigs.
       rewrite List.app_nil_r in Hsigs.
@@ -560,7 +560,7 @@ Proof.
       rewrite fold_eval_seq_precond_aux.
       rewrite <- eval_seq_precond_correct.
       subst mt.
-      rewrite multisig_tail_correct; [|omega].
+      rewrite multisig_tail_correct; [|lia].
       split; [reflexivity|].
       rewrite N.add_0_r.
       apply N.ge_le in Hcount.

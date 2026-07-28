@@ -25,7 +25,7 @@
 Require Import ZArith Lia.
 Require Import String.
 Require Import syntax macros.
-Require NPeano.
+Require PeanoNat.
 
 Require Import comparable error entrypoints.
 Import error.Notations.
@@ -55,8 +55,7 @@ Proof.
     rewrite Z2N.id; [|apply Hbound].
     split; [|assumption].
     symmetry.
-    apply Z_div_mod_eq.
-    assumption.
+    apply Z_div_mod_eq_full.
   - intros (He, Hbound).
     f_equal.
     assert (d = x / y)%Z.
@@ -121,7 +120,7 @@ Proof.
         rewrite Hmodm in Hm.
         rewrite Z.mul_opp_opp in Hm.
         rewrite <- Hm.
-        apply Z_div_nz_opp_r in Hr.
+        apply Z_div_nz_opp_r in Hr; [|assumption].
         rewrite Hr.
         split.
         -- intro H; injection H; clear H.
@@ -208,7 +207,7 @@ Module Semantics(C : ContractContext).
     match goal with
     | Hfuel: (S ?x) + _ <= ?fuel |- _ =>
       change (S x) with (1 + x) in Hfuel;
-      rewrite <- plus_assoc in Hfuel; more_fuel
+      rewrite <- Nat.add_assoc in Hfuel; more_fuel
     end.
 
   Lemma more_fuel_add_lemma a b fuel fuel' :
@@ -217,14 +216,7 @@ Module Semantics(C : ContractContext).
     (b <= fuel' /\ fuel = a + fuel').
   Proof.
     intros H Hfuel; subst fuel'.
-    split.
-    - apply (NPeano.Nat.sub_le_mono_r (a + b) fuel a) in Hfuel.
-      rewrite minus_plus in Hfuel.
-      assumption.
-    - apply le_plus_minus.
-      transitivity (a + b).
-      + apply Nat.le_add_r.
-      + assumption.
+    split; lia.
   Qed.
 
   (* fuel replace n replaces
@@ -234,7 +226,7 @@ Module Semantics(C : ContractContext).
   Ltac fuel_replace n :=
     match goal with
     | Hfuel : ?a <= ?fuel |- _ =>
-      apply (le_trans n a fuel) in Hfuel; [|try lia]
+      apply (Nat.le_trans n a fuel) in Hfuel; [|try lia]
     end.
 
   (* Test *)
@@ -267,7 +259,7 @@ Module Semantics(C : ContractContext).
   Lemma extract_fuel_lemma n fuel f (Hfuel : n <= fuel) (Hf : f <= n) :
     f + (n - f) <= fuel.
   Proof.
-    rewrite <- le_plus_minus; assumption.
+    lia.
   Qed.
 
   (* extract_fuel f replaces
@@ -929,28 +921,28 @@ Module Semantics(C : ContractContext).
       | GT, (x, SA) => Return ((x >? 0)%Z, SA)
       | LE, (x, SA) => Return ((x <=? 0)%Z, SA)
       | GE, (x, SA) => Return ((x >=? 0)%Z, SA)
-      | @OR _ _ s, (x, (y, SA)) =>
+      | @OR _ _ s _, (x, (y, SA)) =>
         Return (or_fun _ (bitwise_variant_field _ s) x y, SA)
-      | @AND _ _ _ s, (x, (y, SA)) =>
+      | @AND _ _ _ s _, (x, (y, SA)) =>
         Return (and _ _ _ (and_variant_field _ _ s) x y, SA)
-      | @XOR _ _ s, (x, (y, SA)) =>
+      | @XOR _ _ s _, (x, (y, SA)) =>
         Return (xor _ (bitwise_variant_field _ s) x y, SA)
-      | @NOT _ _ s, (x, SA) => Return (not _ _ (not_variant_field _ s) x, SA)
-      | @NEG _ _ s, (x, SA) => Return (neg _ (neg_variant_field _ s) x, SA)
+      | @NOT _ _ s _, (x, SA) => Return (not _ _ (not_variant_field _ s) x, SA)
+      | @NEG _ _ s _, (x, SA) => Return (neg _ (neg_variant_field _ s) x, SA)
       | ABS, (x, SA) => Return (Z.abs_N x, SA)
       | ISNAT, (x, SA) =>
         Return (if (x >=? 0)%Z then (Some (Z.to_N x), SA) else (None, SA))
       | INT, (x, SA) => Return (Z.of_N x, SA)
-      | @ADD _ _ _ s, (x, (y, SA)) =>
+      | @ADD _ _ _ s _, (x, (y, SA)) =>
         let! r := add _ _ _ (add_variant_field _ _ s) x y in
         Return (r, SA)
-      | @SUB _ _ _ s, (x, (y, SA)) =>
+      | @SUB _ _ _ s _, (x, (y, SA)) =>
         let! r := sub _ _ _ (sub_variant_field _ _ s) x y in
         Return (r, SA)
-      | @MUL _ _ _ s, (x, (y, SA)) =>
+      | @MUL _ _ _ s _, (x, (y, SA)) =>
         let! r := mul _ _ _ (mul_variant_field _ _ s) x y in
         Return (r, SA)
-      | @EDIV _ _ _ s, (x, (y, SA)) =>
+      | @EDIV _ _ _ s _, (x, (y, SA)) =>
         Return (ediv _ _ _ _ (ediv_variant_field _ _ s) x y, SA)
       | LSL, (x, (y, SA)) => Return (N.shiftl x y, SA)
       | LSR, (x, (y, SA)) => Return (N.shiftr x y, SA)
@@ -963,7 +955,7 @@ Module Semantics(C : ContractContext).
         Return (concat _ (stringlike_variant_field _ s) x y, SA)
       | @CONCAT_list _ _ s _, (l, SA) =>
         Return (concat_list _ (stringlike_variant_field _ s) l, SA)
-      | @SLICE _ _ i, (n1, (n2, (s, SA))) =>
+      | @SLICE _ _ i _, (n1, (n2, (s, SA))) =>
         Return (slice _ (stringlike_variant_field _ i) n1 n2 s, SA)
       | PAIR, (x, (y, SA)) => Return ((x, y), SA)
       | CAR, ((x, y), SA) => Return (x, SA)
@@ -976,7 +968,7 @@ Module Semantics(C : ContractContext).
                       y, SA)
       | @UPDATE _ _ _ _ s _, (x, (y, (z, SA))) =>
         Return (update _ _ _ (update_variant_field _ _ _ s) (data_to_comparable_data _ x) y z, SA)
-      | @SIZE _ _ s, (x, SA) =>
+      | @SIZE _ _ s _, (x, SA) =>
         Return (N.of_nat (size _ (size_variant_field _ s) x), SA)
       | EMPTY_MAP k val, SA =>
         Return (map.empty (comparable_data k) (data val) _, SA)
@@ -1310,7 +1302,7 @@ Module Semantics(C : ContractContext).
       psi (concat _ (stringlike_variant_field _ s) x y, SA)
     | @CONCAT_list _ _ s _, env, psi, (l, SA) =>
       psi (concat_list _ (stringlike_variant_field _ s) l, SA)
-    | @SLICE _ _ i, env, psi, (n1, (n2, (s, SA))) =>
+    | @SLICE _ _ i _, env, psi, (n1, (n2, (s, SA))) =>
       psi (slice _ (stringlike_variant_field _ i) n1 n2 s, SA)
     | PAIR, env, psi, (x, (y, SA)) => psi ((x, y), SA)
     | CAR, env, psi, ((x, y), SA) => psi (x, SA)
@@ -1320,7 +1312,7 @@ Module Semantics(C : ContractContext).
       psi (mem _ _ (mem_variant_field _ _ s) (data_to_comparable_data _ x) y, SA)
     | @UPDATE _ _ _ _ s _, env, psi, (x, (y, (z, SA))) =>
       psi (update _ _ _ (update_variant_field _ _ _ s) (data_to_comparable_data _ x) y z, SA)
-    | @SIZE _ _ s, env, psi, (x, SA) => psi (N.of_nat (size _ (size_variant_field _ s) x), SA)
+    | @SIZE _ _ s _, env, psi, (x, SA) => psi (N.of_nat (size _ (size_variant_field _ s) x), SA)
     | EMPTY_MAP k val, env, psi, SA => psi (map.empty (comparable_data k) (data val) _, SA)
     | EMPTY_BIG_MAP k val _, env, psi, SA => psi (map.empty (comparable_data k) (data val) _, SA)
     | @GET _ _ _ s _, env, psi, (x, (y, SA)) => psi (get _ _ _ (get_variant_field _ _ s) (data_to_comparable_data _ x) y, SA)

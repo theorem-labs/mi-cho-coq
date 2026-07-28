@@ -1,6 +1,7 @@
 Require Import michelson.
 
 Require Import ZArith.
+Require Import Lia.
 Require Import List.
 Import ListNotations.
 
@@ -91,8 +92,8 @@ Proof. repeat econstructor. Qed.
 Fact test_fib5 :
   (BigStep (fib 3) (SE_Stack []) (SE_Stack fib5)).
 Proof.
-  repeat econstructor. simpl. omega.
-  repeat econstructor. simpl. omega.
+  repeat econstructor. simpl. lia.
+  repeat econstructor. simpl. lia.
 Qed.
 
 (* Demonstrates how a ill typed program can be executed *)

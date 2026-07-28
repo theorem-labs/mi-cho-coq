@@ -398,7 +398,7 @@ Proof.
         rewrite ediv_Z_correct.
         split.
         * symmetry.
-          etransitivity; [apply (Z_div_mod_eq _ _ Hpos)|].
+          etransitivity; [apply (Z_div_mod_eq_full _ (Z.of_N secondsPerTick))|].
           rewrite Hid.
           reflexivity.
         * rewrite Hid.
@@ -414,8 +414,15 @@ Proof.
         eexists.
         split; [eassumption|].
         destruct (success_eq_return_rev _ _ Hsuccess) as (m, Hm).
-        change (tez.to_Z _) with 1%Z.
-        rewrite Z.mul_1_l.
+        (* The amount transferred is [1 mutez * (to_flush * tokensPerTick)];
+           depending on the Rocq version the multiplication by one is either
+           left as [1 * _] or already iota-reduced by the [simpl] above, so
+           normalise it back by hand. *)
+        match goal with
+        | |- context [tez.of_Z ?z] =>
+          replace z with (Z.of_N (to_flush * tokensPerTick))
+            by (destruct (Z.of_N (to_flush * tokensPerTick)); reflexivity)
+        end.
         rewrite Hm.
         apply (return_extract_2 _ _ Hsuccess) in Hm.
         simpl.

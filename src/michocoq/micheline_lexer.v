@@ -1,6 +1,7 @@
 Require Import List String Ascii ZArith.
 Require error micheline_parser bytes_repr.
 Require Import micheline_tokens location.
+Require Import Lia.
 Import error.Notations.
 
 Definition char_is_num (c : ascii) :=
@@ -308,6 +309,6 @@ Proof.
   specialize (lex_string_aux s start (location_incr start) H "").
   simpl. intro.
   rewrite <- location.location_add_incr_S in H0.
-  assert (S (length s + 1) = (length s + 2)) as Hlen by omega.
+  assert (S (length s + 1) = (length s + 2)) as Hlen by lia.
   rewrite Hlen in H0. assumption.
 Qed.

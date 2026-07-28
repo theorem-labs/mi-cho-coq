@@ -50,7 +50,7 @@ Fixpoint micheline_pp_single_line (mich : loc_micheline) (in_seq : bool) :=
 
 Fixpoint micheline_pp (mich : loc_micheline) (indent : nat) (in_seq : bool)
          (seq_lf : bool) :=
-  if (micheline_length mich in_seq) + indent <? 80 then
+  if ((micheline_length mich in_seq) + indent <? 80)%nat then
     micheline_pp_single_line mich in_seq
   else
   match mich with

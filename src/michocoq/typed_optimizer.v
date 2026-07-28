@@ -29,6 +29,7 @@ Require optimizer.
 Require Import ZArith.
 Require JMeq.
 Require Import String.
+Require Import Lia.
 
 Definition hide_tf {st A B} (i : instruction st true A B) :
            sigT (fun tff => instruction st tff A B) :=
@@ -1264,7 +1265,7 @@ Proof.
     repeat mytac.
     match goal with | H : _ ::: _ +++ _ = _ ::: _ +++ _ |- _ => injection H end.
     intros Happ Ht.
-    apply beq_nat_true in Hn.
+    apply Nat.eqb_eq in Hn.
     symmetry in Hn.
     apply untyper.app_length_inv in Happ; [|assumption].
     repeat mytac.
@@ -1346,7 +1347,7 @@ Proof.
          match goal with | H : _ ::: ?S1 +++ _ = _ ::: ?S2 +++ _ |- _ =>
                            rename H into Hl end.
          injection Hl; intros Happ Ht.
-         apply beq_nat_true in Hn.
+         apply Nat.eqb_eq in Hn.
          symmetry in Hn.
          apply untyper.app_length_inv in Happ; [|assumption].
          repeat mytac.
@@ -1822,7 +1823,7 @@ Module Semantics_Preservation (C : semantics.ContractContext).
     - intro Hsucc.
       change (eval_seq env i fuel stA = eval_seq env i (S fuel) stA).
       apply eval_seq_deterministic_le.
-      + omega.
+      + lia.
       + assumption.
   Qed.
 
@@ -1925,7 +1926,7 @@ Module Semantics_Preservation (C : semantics.ContractContext).
         simpl.
         rewrite <- Hi1.
         symmetry.
-        apply eval_seq_deterministic_le; [omega|].
+        apply eval_seq_deterministic_le; [lia|].
         unfold eval_seq.
         unfold stack_type in Hi1.
         rewrite Hi1.

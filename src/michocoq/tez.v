@@ -22,25 +22,25 @@
 
 (* Tez amounts implemented by positive signed 64-bits integers *)
 
-Require Int63.
+Require Uint63.
 Require error.
 Import error.Notations.
 
 Require Import ZArith.
 
-Definition mutez : Set := Int63.int.
+Definition mutez : Set := Uint63.int.
 
-Definition to_Z (t : mutez) : Z := Int63.to_Z t.
+Definition to_Z (t : mutez) : Z := Uint63.to_Z t.
 
 Definition in_bound (z : Z) : bool :=
-  ((0 <=? z) && (z <? Int63.wB))%Z%bool.
+  ((0 <=? z) && (z <? Uint63.wB))%Z%bool.
 
 Definition of_Z (z : Z) : error.M mutez :=
-  if (in_bound z) then error.Return (Int63.of_Z z)
+  if (in_bound z) then error.Return (Uint63.of_Z z)
   else error.Failed _ error.Overflow.
 
 Definition of_Z_safe (z : Z) (H : Bool.Is_true (in_bound z)) : mutez :=
-  Int63.of_Z z.
+  Uint63.of_Z z.
 
 Lemma of_Z_is_safe z H :
   of_Z z = error.Return (of_Z_safe z H).
@@ -52,7 +52,7 @@ Qed.
 
 Lemma to_Z_in_bound (t : mutez) : Bool.Is_true (in_bound (to_Z t)).
 Proof.
-  generalize (Int63.to_Z_bounded t).
+  generalize (Uint63.to_Z_bounded t).
   intros (H1, H2).
   unfold in_bound.
   apply Zle_imp_le_bool in H1.
@@ -70,7 +70,7 @@ Proof.
   - intro; subst z.
     rewrite (Bool.Is_true_eq_true _ (to_Z_in_bound t)).
     unfold to_Z.
-    rewrite Int63.of_to_Z.
+    rewrite Uint63.of_to_Z.
     reflexivity.
   - case_eq (in_bound z).
     + intro Hbound.
@@ -79,7 +79,7 @@ Proof.
       subst.
       unfold to_Z.
       symmetry.
-      apply Int63.is_int.
+      apply Uint63.is_int.
       unfold in_bound in Hbound.
       apply andb_prop in Hbound.
       destruct Hbound as (H1, H2).
